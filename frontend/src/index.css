@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper text-body font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    font-variant-ligatures: common-ligatures;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: #d9e9e1;
+    color: #26332e;
+  }
+
+  :focus-visible {
+    outline: 2px solid #397b68;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d7e1db;
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b9cbc1;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white border border-line rounded-xl shadow-card;
+  }
+
+  .card-elevated {
+    @apply bg-white border border-line rounded-xl shadow-lift;
+  }
+
+  .stat-card {
+    @apply card p-5 flex flex-col;
+  }
+
+  /* ── Buttons ───────────────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white
+      transition-colors duration-150 hover:bg-brand-dark focus-visible:bg-brand-dark
+      disabled:cursor-not-allowed disabled:bg-sage disabled:text-white/90;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5
+      text-sm font-medium text-ink transition-colors duration-150 hover:border-sage hover:bg-mist
+      disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-white;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted
+      transition-colors duration-150 hover:bg-mist hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-danger/25 bg-dangerSoft px-4 py-2.5
+      text-sm font-medium text-danger transition-colors duration-150 hover:border-danger/40;
+  }
+
+  /* ── Form controls ─────────────────────────────────────────── */
+  .report-input,
+  .graph-input,
+  .case-input,
+  .field {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-[13px] text-ink
+      placeholder:text-muted/70 transition-colors duration-150;
+  }
+
+  .report-input:hover,
+  .graph-input:hover,
+  .case-input:hover,
+  .field:hover {
+    @apply border-sage;
+  }
+
+  .report-input:focus,
+  .graph-input:focus,
+  .case-input:focus,
+  .field:focus {
+    @apply border-brand outline-none;
+    box-shadow: 0 0 0 3px rgba(57, 123, 104, 0.14);
+  }
+
+  .report-input:disabled,
+  .graph-input:disabled,
+  .case-input:disabled,
+  .field:disabled {
+    @apply cursor-not-allowed bg-mist text-muted;
+  }
+
+  select.graph-input,
+  input[type='number'].graph-input,
+  select.field {
+    color-scheme: light;
+  }
+
+  /* ── Typography ────────────────────────────────────────────── */
+  .section-label {
+    @apply text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted sm:text-[11px];
+  }
+
+  .page-title {
+    @apply text-[22px] font-semibold leading-tight text-ink sm:text-[26px];
+    letter-spacing: -0.025em;
+  }
+
+  .page-subtitle {
+    @apply mt-1.5 text-[13px] leading-relaxed text-muted;
+  }
+
+  .metric-value {
+    @apply text-[24px] font-semibold tabular-nums leading-none text-ink sm:text-[26px];
+    letter-spacing: -0.03em;
+  }
+
+  /* ── Tables ────────────────────────────────────────────────── */
+  .data-table {
+    @apply w-full border-collapse text-[13px];
+  }
+
+  .data-table thead th {
+    @apply sticky top-0 z-10 border-b border-line bg-mist px-4 py-2.5 text-left text-[11px] font-semibold
+      uppercase tracking-[0.08em] text-muted;
+  }
+
+  .data-table tbody td {
+    @apply border-b border-line/70 px-4 py-3 align-middle text-body;
+  }
+
+  .data-table tbody tr {
+    @apply transition-colors duration-150;
+  }
+
+  .data-table tbody tr:hover {
+    @apply bg-brand-tint;
+  }
+
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* ── States ────────────────────────────────────────────────── */
+  .empty-state {
+    @apply flex flex-col items-center justify-center px-6 py-12 text-center;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-mist;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.25s ease-out;
+  }
+}

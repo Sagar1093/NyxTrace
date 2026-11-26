@@ -1,0 +1,19 @@
+NyxTrace demo cheat sheet (synthetic demo dataset)
+====================================================
+
+Highest-risk transactions
+      100433   94.62/100  critical  ML probability 92.3%
+      101057    92.8/100  critical  ML probability 96.9%
+      100699   92.42/100  critical  ML probability 97.0%
+      101090    90.9/100  critical  ML probability 94.9%
+      100056   90.49/100  critical  ML probability 97.1%
+
+Top model flags (good for Transaction Analysis + SHAP)
+      100056  97.1%  ground truth: illicit
+      100699  97.0%  ground truth: illicit
+      101057  96.9%  ground truth: illicit
+      100739  96.5%  ground truth: illicit
+      101202  95.7%  ground truth: illicit
+
+Graph tracing: search 100433, then Trace upstream / downstream
+Path example: 100433 -> 101057

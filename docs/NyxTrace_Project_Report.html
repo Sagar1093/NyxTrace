@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>NyxTrace · Project Report</title>
+<style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #FFFFFF; color: #26332E;
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 10.6pt; line-height: 1.62;
+    }
+    .page { max-width: 780px; margin: 0 auto; padding: 26px 30px 60px; }
+    h1, h2, h3, h4 { font-weight: 650; letter-spacing: -0.01em; color: #26332E; }
+    h2 { font-size: 17pt; margin: 34px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #E4EBE7; }
+    h2 .num { color: #397B68; font-variant-numeric: tabular-nums; margin-right: 10px; font-size: 13pt; }
+    h3 { font-size: 12.4pt; margin: 22px 0 8px; }
+    h4 { font-size: 11pt; margin: 16px 0 6px; color: #2E6555; }
+    p { margin: 0 0 10px; color: #43514B; }
+    strong { color: #26332E; font-weight: 650; }
+    a { color: #2E6555; text-decoration: none; }
+    ul, ol { margin: 0 0 12px 20px; padding: 0; color: #43514B; }
+    li { margin-bottom: 5px; }
+    .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 9pt; }
+    .muted { color: #68756F; }
+    .cover { min-height: 92vh; display: flex; flex-direction: column; justify-content: space-between; }
+    .cover-top { margin-top: 44px; }
+    .eyebrow { font-size: 9.5pt; letter-spacing: 0.18em; text-transform: uppercase; color: #397B68; font-weight: 700; }
+    .cover h1 { font-size: 33pt; line-height: 1.12; margin: 14px 0 10px; }
+    .cover .lede { font-size: 12.6pt; color: #5F6E67; max-width: 560px; }
+    .cover-rule { height: 3px; width: 84px; background: #397B68; margin: 26px 0; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px; margin-top: 28px; }
+    .meta-item { border-top: 1px solid #E4EBE7; padding-top: 8px; }
+    .meta-item .k { font-size: 8.6pt; letter-spacing: 0.1em; text-transform: uppercase; color: #7C8A83; }
+    .meta-item .v { font-size: 10.4pt; color: #26332E; font-weight: 600; }
+    .cover-foot { border-top: 1px solid #E4EBE7; padding-top: 12px; font-size: 9.4pt; color: #68756F; }
+    .toc { margin-top: 8px; }
+    .toc-row { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-bottom: 1px dotted #E4EBE7; font-size: 10.2pt; }
+    .toc-row span:first-child { color: #26332E; }
+    .toc-row span:last-child { color: #7C8A83; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 13px; font-size: 9.4pt; }
+    thead th { text-align: left; font-weight: 650; color: #4E5C56; border-bottom: 1.5px solid #D7E0DB; padding: 7px 8px; background: #F8FAF9; }
+    tbody td { padding: 6.5px 8px; border-bottom: 1px solid #EDF1EE; color: #43514B; vertical-align: top; }
+    tbody tr.best td { background: #F1F7F4; font-weight: 600; color: #26332E; }
+    td.name { font-weight: 600; color: #26332E; }
+    .verb { display: inline-block; font-size: 8.2pt; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px; }
+    .verb.get { background: #EAF2ED; color: #2E6555; }
+    .verb.post { background: #F6EEDC; color: #8A6417; }
+    figure { margin: 13px 0 16px; }
+    figure .frame { border: 1px solid #E4EBE7; border-radius: 10px; padding: 10px; background: #FFFFFF; }
+    figcaption { font-size: 8.9pt; color: #68756F; margin-top: 8px; }
+    figcaption b { color: #4E5C56; font-weight: 650; }
+    .callout { border-left: 3px solid #397B68; background: #F5F9F7; padding: 11px 15px; border-radius: 0 8px 8px 0; margin: 10px 0 14px; }
+    .callout.warn { border-left-color: #A87A22; background: #FBF7EC; }
+    .callout-title { font-size: 9pt; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #2E6555; margin-bottom: 5px; }
+    .callout.warn .callout-title { color: #8A6417; }
+    .callout p { margin: 0; font-size: 9.9pt; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 20px; }
+    .kpi { border: 1px solid #E4EBE7; border-radius: 9px; padding: 10px 11px; background: #FCFDFC; }
+    .kpi .label { font-size: 8.2pt; letter-spacing: 0.08em; text-transform: uppercase; color: #7C8A83; }
+    .kpi .value { font-size: 15pt; font-weight: 650; color: #26332E; margin-top: 2px; }
+    .kpi .note { font-size: 8.4pt; color: #68756F; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .panel { border: 1px solid #E4EBE7; border-radius: 9px; padding: 12px 14px; background: #FCFDFC; }
+    .panel h4 { margin-top: 0; }
+    .panel p, .panel li { font-size: 9.6pt; }
+    code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 8.9pt; background: #F0F4F2; padding: 1px 5px; border-radius: 4px; color: #26332E; }
+    pre { background: #F8FAF9; border: 1px solid #E4EBE7; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 8.8pt; line-height: 1.55; }
+    pre code { background: none; padding: 0; }
+    .page-break { break-before: page; }
+    .section { break-inside: auto; }
+    tr, figure, .callout, .kpi, .panel { break-inside: avoid; }
+    @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+    @media print { body { font-size: 10.2pt; } .page { max-width: none; padding: 0; } }
+    </style></head>
+<body><div class="page">
+
+    <div class="cover">
+      <div class="cover-top">
+        <p class="eyebrow">Mini project report · Financial crime analytics</p>
+        <h1>NyxTrace</h1>
+        <p class="lede">An end-to-end financial-crime intelligence platform: dataset processing, supervised
+        detection with explainable machine learning, transaction-graph analytics, weighted risk scoring,
+        investigation casework and PDF reporting.</p>
+        <div class="cover-rule"></div>
+        <div class="meta-grid">
+          <div class="meta-item"><div class="k">Dataset</div><div class="v">Elliptic++ · 203,769 transactions</div></div>
+          <div class="meta-item"><div class="k">Graph</div><div class="v">234,355 directed edges</div></div>
+          <div class="meta-item"><div class="k">Selected model</div><div class="v">XGBoost</div></div>
+          <div class="meta-item"><div class="k">Held-out F1</div><div class="v">0.638 · PR-AUC 0.688</div></div>
+          <div class="meta-item"><div class="k">Backend</div><div class="v">FastAPI · scikit-learn · XGBoost · NetworkX</div></div>
+          <div class="meta-item"><div class="k">Frontend</div><div class="v">React 18 · TypeScript · Vite · Recharts · React Flow</div></div>
+        </div>
+      </div>
+      <div class="cover-foot">
+        Report generated 26 November 2026 · data batch <span class="mono">20261125-141726-0c89c4b7</span>
+        · model run 2026-11-26
+      </div>
+    </div>
+    
+<div class="section page-break"><h2><span class="num">·</span>Contents</h2><div class='toc'><div class='toc-row'><span>1. Executive summary</span></div><div class='toc-row'><span>2. Problem statement and objectives</span></div><div class='toc-row'><span>3. Dataset and data model</span></div><div class='toc-row'><span>4. System architecture</span></div><div class='toc-row'><span>5. End-to-end processing pipeline</span></div><div class='toc-row'><span>6. Machine learning design and results</span></div><div class='toc-row'><span>7. Explainability with SHAP</span></div><div class='toc-row'><span>8. Graph intelligence</span></div><div class='toc-row'><span>9. Risk scoring engine</span></div><div class='toc-row'><span>10. Case management and reporting</span></div><div class='toc-row'><span>11. API reference</span></div><div class='toc-row'><span>12. Frontend and design system</span></div><div class='toc-row'><span>13. Implementation journey and challenges</span></div><div class='toc-row'><span>14. Testing and verification</span></div><div class='toc-row'><span>15. Limitations and future work</span></div><div class='toc-row'><span>16. Conclusion</span></div><div class='toc-row'><span>A. Appendix · running the system</span></div><div class='toc-row'><span>B. Appendix · demo kit</span></div></div></div>
+<section class='section page-break'><h2><span class='num'>1</span>Executive summary</h2>
+      <p>NyxTrace is a full-stack platform that takes raw blockchain transaction exports and turns them into
+      ranked, explainable investigation leads. It was built against a six-stage brief: foundation, dataset
+      processing, machine learning, graph intelligence, risk and investigation, and reporting.</p>
+      <p>The final system runs on the public <strong>Elliptic++</strong> dataset — 203,769
+      transactions with 182 numeric features and 234,355 directed payment
+      edges. Supervised training uses only the 42,019 licit and 4,545
+      illicit labels; the 157,205 unknown transactions are predicted but never treated as
+      licit.</p>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Held-out F1</div><div class="value">0.638</div><div class="note">XGBoost</div></div>
+        <div class="kpi"><div class="label">PR-AUC</div><div class="value">0.688</div><div class="note">baseline 0.046</div></div>
+        <div class="kpi"><div class="label">Flagged</div><div class="value">15,355</div><div class="note">7.5% of transactions</div></div>
+        <div class="kpi"><div class="label">Backend tests</div><div class="value">35</div><div class="note">all passing</div></div>
+      </div>
+      <p>Four models are trained and compared on every run — logistic regression, random forest, XGBoost and a
+      soft-voting ensemble — with XGBoost selected on held-out illicit-class F1. Explanations use TreeSHAP
+      against a training-median baseline, so attributions are additive with the predicted probability and fall
+      back to ablation when SHAP cannot run. Risk is a transparent 0–100 weighted score with auditable bands,
+      and investigations end in a generated PDF report.</p>
+      <div class='callout brand'><p class='callout-title'>Headline result</p><p>Accuracy is 97.5%, but a model that predicts licit for every row already scores 95.4% on this split. The honest headline is PR-AUC 0.688 and recall 48.5% at a 0.5 threshold.</p></div>
+    </section><section class='section page-break'><h2><span class='num'>2</span>Problem statement and objectives</h2>
+      <h3>2.1 The problem</h3>
+      <p>Illicit flows in crypto payment networks are a small fraction of traffic, adversarial in nature and
+      only visible in relationship structure. A useful system must therefore do three things at once: rank
+      transactions by suspicion, explain why a transaction was flagged, and preserve enough evidence for a
+      human to open a case and produce a report.</p>
+
+      <h3>2.2 Objectives</h3>
+      <ol>
+        <li>Ingest and validate real transaction data with transparent preprocessing statistics.</li>
+        <li>Train, compare and persist supervised models with a strictly held-out evaluation.</li>
+        <li>Produce per-transaction explanations that a non-ML reviewer can read.</li>
+        <li>Build a transaction graph and expose fan-in, fan-out, cycle, cluster and path analytics.</li>
+        <li>Combine model and graph evidence into a 0–100 risk score with documented bands.</li>
+        <li>Support investigation cases with notes, evidence and downloadable PDF reports.</li>
+      </ol>
+
+      <h3>2.3 Non-functional requirements</h3>
+      <div class="two-col">
+        <div class="panel">
+          <h4>Performance</h4>
+          <ul>
+            <li>Training on 203,769 rows completes in about four minutes on a laptop.</li>
+            <li>Graph build in 17 seconds; predictions indexed in SQLite for paged queries.</li>
+            <li>Explanation for one transaction in 1–8 seconds depending on model.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Trust and safety</h4>
+          <ul>
+            <li>No test transaction is ever seen during training.</li>
+            <li>Unknown labels never count as licit.</li>
+            <li>Scores are decision support, not evidence of wrongdoing.</li>
+          </ul>
+        </div>
+      </div>
+    </section><section class='section page-break'><h2><span class='num'>3</span>Dataset and data model</h2>
+      <p>The platform ships with an upload contract rather than a hard-coded dataset: three CSV files whose
+      roles are detected from content, not filenames. It is validated by uploading the real Elliptic++
+      distribution, which is what every result in this report reflects.</p>
+
+      <h3>3.1 Composition</h3>
+      <table>
+        <thead><tr><th>Property</th><th>Value</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Transactions</td><td>203,769</td><td>one row per node in the payment network</td></tr>
+          <tr><td class="name">Directed edges</td><td>234,355</td><td>txId1 → txId2 payment relationships</td></tr>
+          <tr><td class="name">Numeric features</td><td>182</td><td>local and aggregate transaction descriptors</td></tr>
+          <tr><td class="name">Licit labels</td><td>42,019</td><td>20.6% of rows</td></tr>
+          <tr><td class="name">Illicit labels</td><td>4,545</td><td>2.2% of rows</td></tr>
+          <tr><td class="name">Unknown labels</td><td>157,205</td><td>77.1% — excluded from supervision</td></tr>
+        </tbody>
+      </table>
+
+      <figure><div class="frame"><svg viewBox="0 0 1000 190" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif"><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#397B68"/></marker></defs><rect x="20" y="10" width="960" height="120" rx="10" fill="#F0F4F2" stroke="#E4EBE7"/><text x="38" y="34" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#68756F">GROUND-TRUTH LABELS · 203,769 TRANSACTIONS</text><rect x="40.0" y="56" width="189.7" height="32" fill="#397B68"/><text x="134.9" y="77" text-anchor="middle" font-size="10.5" font-weight="600" fill="#FFFFFF">42,019</text><text x="40.0" y="110" font-size="10" fill="#68756F">licit · 20.6%</text><rect x="229.7" y="56" width="20.5" height="32" fill="#A87A22"/><text x="229.7" y="110" font-size="10" fill="#68756F">illicit · 2.2%</text><rect x="250.2" y="56" width="709.8" height="32" fill="#C9D6CF"/><text x="605.1" y="77" text-anchor="middle" font-size="10.5" font-weight="600" fill="#26332E">157,205</text><text x="250.2" y="110" font-size="10" fill="#68756F">unknown · 77.1%</text><rect x="40" y="56" width="920" height="32" fill="none" stroke="#E4EBE7"/><text x="40" y="138" font-size="10" fill="#68756F">One in eleven labelled transactions is illicit — the imbalance that makes accuracy a misleading headline.</text></svg></div>
+      <figcaption><b>Figure 1.</b> Ground-truth label distribution. The 4,545 illicit rows define the positive
+      class; 157,205 unknowns remain unlabelled and are predicted only.</figcaption></figure>
+
+      <h3>3.2 Upload contract</h3>
+      <p>Each upload is streamed to disk in 10,000-row chunks, de-duplicated by row hash, and profiled: row
+      counts, duplicate counts, per-column missing values, dtypes, unique counts and a 20-row preview. A file is
+      rejected with a specific validation error when its role cannot be detected — for example a class file
+      without a label column.</p>
+      <table>
+        <thead><tr><th>File</th><th>Detected columns</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">txs_features.csv</td><td>transaction id + numeric features</td><td>feature matrix</td></tr>
+          <tr><td class="mono">txs_classes.csv</td><td>transaction id + class/label</td><td>supervision</td></tr>
+          <tr><td class="mono">txs_edgelist.csv</td><td>source + target transaction ids</td><td>graph topology</td></tr>
+        </tbody>
+      </table>
+      <div class='callout brand'><p class='callout-title'>Design choice</p><p>Labels are normalised from raw class codes (1 = illicit, 2 = licit, 3 = unknown) to semantic names at ingest, so every downstream service speaks the same vocabulary and the UI never has to guess.</p></div>
+    </section><section class='section'><h2><span class='num'>4</span>System architecture</h2>
+      <p>The application is a single-page React client over a stateless FastAPI service, with all state in
+      files and SQLite. That keeps the system reproducible during a demo: deleting the data directory returns it
+      to a clean state without touching code.</p>
+
+      <figure><div class="frame"><svg viewBox="0 0 1000 640" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif"><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#397B68"/></marker></defs><rect x="20" y="20" width="960" height="128" rx="10" fill="#F0F4F2" stroke="#E4EBE7"/><text x="38" y="44" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#68756F">PRESENTATION LAYER · REACT 18 + TYPESCRIPT (VITE)</text><rect x="42" y="60" width="172" height="66" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="128.0" y="89.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#26332E">Dashboard</text><text x="128.0" y="105.0" text-anchor="middle" font-size="10" fill="#68756F">KPI + charts</text><rect x="230" y="60" width="172" height="66" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="316.0" y="89.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#26332E">Transaction Analysis</text><text x="316.0" y="105.0" text-anchor="middle" font-size="10" fill="#68756F">upload · train</text><rect x="418" y="60" width="172" height="66" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="504.0" y="89.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#26332E">Money Flow</text><text x="504.0" y="105.0" text-anchor="middle" font-size="10" fill="#68756F">React Flow graph</text><rect x="606" y="60" width="172" height="66" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="692.0" y="89.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#26332E">Risk Intelligence</text><text x="692.0" y="105.0" text-anchor="middle" font-size="10" fill="#68756F">scores · bands</text><rect x="794" y="60" width="172" height="66" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="880.0" y="89.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#26332E">Cases & Reports</text><text x="880.0" y="105.0" text-anchor="middle" font-size="10" fill="#68756F">PDF export</text><rect x="20" y="168" width="960" height="108" rx="10" fill="#F0F4F2" stroke="#E4EBE7"/><text x="38" y="192" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#68756F">API LAYER · FASTAPI + UVICORN (REST /API, PYDANTIC SCHEMAS)</text><rect x="42" y="204" width="172" height="54" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="128.0" y="227.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">/api/analysis</text><text x="128.0" y="243.0" text-anchor="middle" font-size="10" fill="#68756F">upload · stats</text><rect x="230" y="204" width="172" height="54" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="316.0" y="227.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">/api/ml</text><text x="316.0" y="243.0" text-anchor="middle" font-size="10" fill="#68756F">train · evaluate</text><rect x="418" y="204" width="172" height="54" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="504.0" y="227.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">/api/graph</text><text x="504.0" y="243.0" text-anchor="middle" font-size="10" fill="#68756F">build · patterns</text><rect x="606" y="204" width="172" height="54" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="692.0" y="227.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">/api/risk</text><text x="692.0" y="243.0" text-anchor="middle" font-size="10" fill="#68756F">assess · cases</text><rect x="794" y="204" width="172" height="54" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="880.0" y="227.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">/api/reports</text><text x="880.0" y="243.0" text-anchor="middle" font-size="10" fill="#68756F">generate · download</text><rect x="20" y="296" width="960" height="148" rx="10" fill="#F0F4F2" stroke="#E4EBE7"/><text x="38" y="320" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#68756F">DOMAIN SERVICES · PYTHON</text><rect x="42" y="336" width="180" height="84" rx="7" fill="#F8FAF9" stroke="#E4EBE7" stroke-width="1"/><text x="132.0" y="374.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">Dataset Processor</text><text x="132.0" y="390.0" text-anchor="middle" font-size="10" fill="#68756F">stream · validate · normalise</text><rect x="234" y="336" width="186" height="84" rx="7" fill="#F8FAF9" stroke="#E4EBE7" stroke-width="1"/><text x="327.0" y="374.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">ML Engine</text><text x="327.0" y="390.0" text-anchor="middle" font-size="10" fill="#68756F">4 models · SHAP · predictions</text><rect x="432" y="336" width="186" height="84" rx="7" fill="#F8FAF9" stroke="#E4EBE7" stroke-width="1"/><text x="525.0" y="374.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">Graph Engine</text><text x="525.0" y="390.0" text-anchor="middle" font-size="10" fill="#68756F">NetworkX · patterns · paths</text><rect x="630" y="336" width="172" height="84" rx="7" fill="#F8FAF9" stroke="#E4EBE7" stroke-width="1"/><text x="716.0" y="374.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">Risk Engine</text><text x="716.0" y="390.0" text-anchor="middle" font-size="10" fill="#68756F">weighted 0-100 score</text><rect x="814" y="336" width="172" height="84" rx="7" fill="#F8FAF9" stroke="#E4EBE7" stroke-width="1"/><text x="900.0" y="374.0" text-anchor="middle" font-size="12" font-weight="600" fill="#26332E">Report Engine</text><text x="900.0" y="390.0" text-anchor="middle" font-size="10" fill="#68756F">ReportLab PDF builder</text><rect x="20" y="464" width="960" height="150" rx="10" fill="#F0F4F2" stroke="#E4EBE7"/><text x="38" y="488" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#68756F">PERSISTENCE · LOCAL FILESYSTEM AND SQLITE</text><rect x="42" y="504" width="172" height="62" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="128.0" y="531.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#26332E">uploads / processed</text><text x="128.0" y="547.0" text-anchor="middle" font-size="9.5" fill="#68756F">raw + cleaned CSVs</text><rect x="230" y="504" width="172" height="62" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="316.0" y="531.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#26332E">best_model.joblib</text><text x="316.0" y="547.0" text-anchor="middle" font-size="9.5" fill="#68756F">fitted estimators</text><rect x="418" y="504" width="172" height="62" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="504.0" y="531.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#26332E">predictions.sqlite3</text><text x="504.0" y="547.0" text-anchor="middle" font-size="9.5" fill="#68756F">indexed 203k rows</text><rect x="606" y="504" width="172" height="62" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="692.0" y="531.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#26332E">graph.joblib</text><text x="692.0" y="547.0" text-anchor="middle" font-size="9.5" fill="#68756F">node-link graph</text><rect x="794" y="504" width="172" height="62" rx="7" fill="#FFFFFF" stroke="#E4EBE7" stroke-width="1"/><text x="880.0" y="531.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#26332E">investigations.sqlite3</text><text x="880.0" y="547.0" text-anchor="middle" font-size="9.5" fill="#68756F">cases · risk · reports</text><line x1="500" y1="150" x2="500" y2="164" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="500" y1="278" x2="500" y2="292" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="500" y1="446" x2="500" y2="460" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><text x="512" y="162" font-size="9.5" fill="#68756F">HTTPS / JSON via Vite proxy</text><text x="512" y="290" font-size="9.5" fill="#68756F">pydantic-validated request/response</text><text x="512" y="458" font-size="9.5" fill="#68756F">joblib · pandas · sqlite3</text></svg></div>
+      <figcaption><b>Figure 2.</b> Layered architecture. The client never touches storage directly; every
+      number on screen arrives through a validated REST response.</figcaption></figure>
+
+      <h3>4.1 Layers</h3>
+      <table>
+        <thead><tr><th>Layer</th><th>Technology</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Presentation</td><td>React 18, TypeScript, Vite, Tailwind, Recharts, React Flow</td><td>seven pages, live polling during training, interactive graph canvas</td></tr>
+          <tr><td class="name">API</td><td>FastAPI, pydantic, Uvicorn</td><td>six routers, typed request/response models, background training job</td></tr>
+          <tr><td class="name">Domain services</td><td>pandas, scikit-learn, XGBoost, SHAP, NetworkX, ReportLab</td><td>one service per stage, no cross-imports of business rules</td></tr>
+          <tr><td class="name">Persistence</td><td>Filesystem, joblib, SQLite</td><td>raw and processed CSVs, model bundle, indexed predictions, graph, cases</td></tr>
+        </tbody>
+      </table>
+
+      <h3>4.2 Why these choices</h3>
+      <ul>
+        <li><strong>Background training thread</strong> with progress reporting instead of a task queue: one
+        operator, one job, no broker to install.</li>
+        <li><strong>SQLite prediction index</strong> instead of holding 203,769 predictions in memory for every
+        page request — paging, filtering and sorting stay instant.</li>
+        <li><strong>joblib bundles</strong> that store the fitted estimators <em>and</em> the feature list,
+        medians and label mapping together, so explanations cannot drift from predictions.</li>
+        <li><strong>Batch identifiers on every artefact</strong> (dataset, model, graph, risk rows), so the UI
+        can prove that evidence shown together actually belongs to the same run.</li>
+      </ul>
+    </section><section class='section page-break'><h2><span class='num'>5</span>End-to-end processing pipeline</h2>
+      <p>Eight stages carry a raw CSV to a finished report. Each one persists an artefact with the batch id it
+      came from, which is what makes the later compatibility checks possible.</p>
+
+      <figure><div class="frame"><svg viewBox="0 0 1000 470" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif"><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#397B68"/></marker></defs><rect x="40" y="90" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="62" cy="112" r="11" fill="#397B68"/><text x="62" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">1</text><text x="82" y="116" font-size="12" font-weight="600" fill="#26332E">Upload</text><text x="82" y="136" font-size="9.5" fill="#68756F">3 CSVs · streamed</text><rect x="280" y="90" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="302" cy="112" r="11" fill="#397B68"/><text x="302" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">2</text><text x="322" y="116" font-size="12" font-weight="600" fill="#26332E">Preprocess</text><text x="322" y="136" font-size="9.5" fill="#68756F">validate · dedupe</text><rect x="520" y="90" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="542" cy="112" r="11" fill="#397B68"/><text x="542" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">3</text><text x="562" y="116" font-size="12" font-weight="600" fill="#26332E">Train & evaluate</text><text x="562" y="136" font-size="9.5" fill="#68756F">4 models · held-out</text><rect x="760" y="90" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="782" cy="112" r="11" fill="#397B68"/><text x="782" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">4</text><text x="802" y="116" font-size="12" font-weight="600" fill="#26332E">Predict</text><text x="802" y="136" font-size="9.5" fill="#68756F">203,769 transactions</text><rect x="760" y="260" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="782" cy="282" r="11" fill="#397B68"/><text x="782" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">5</text><text x="802" y="286" font-size="12" font-weight="600" fill="#26332E">Build graph</text><text x="802" y="306" font-size="9.5" fill="#68756F">nodes · edges</text><rect x="520" y="260" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="542" cy="282" r="11" fill="#397B68"/><text x="542" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">6</text><text x="562" y="286" font-size="12" font-weight="600" fill="#26332E">Detect patterns</text><text x="562" y="306" font-size="9.5" fill="#68756F">fan-in/out · cycles</text><rect x="280" y="260" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="302" cy="282" r="11" fill="#397B68"/><text x="302" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">7</text><text x="322" y="286" font-size="12" font-weight="600" fill="#26332E">Score risk</text><text x="322" y="306" font-size="9.5" fill="#68756F">ML + graph evidence</text><rect x="40" y="260" width="200" height="76" rx="8" fill="#FFFFFF" stroke="#E4EBE7"/><circle cx="62" cy="282" r="11" fill="#397B68"/><text x="62" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">8</text><text x="82" y="286" font-size="12" font-weight="600" fill="#26332E">Investigate</text><text x="82" y="306" font-size="9.5" fill="#68756F">cases · notes · PDF</text><line x1="240" y1="128" x2="276" y2="128" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="480" y1="128" x2="516" y2="128" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="720" y1="128" x2="756" y2="128" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="860" y1="166" x2="860" y2="256" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="756" y1="298" x2="720" y2="298" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="516" y1="298" x2="480" y2="298" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><line x1="276" y1="298" x2="240" y2="298" stroke="#397B68" stroke-width="1.4" stroke-linecap="round" marker-end="url(#arrowhead)"/><rect x="40" y="372" width="430" height="62" rx="8" fill="#F8FAF9" stroke="#E4EBE7"/><text x="58" y="394" font-size="10.5" font-weight="700" fill="#2E6555">LABEL POLICY</text><text x="58" y="414" font-size="10" fill="#68756F">Licit and illicit labels supervise training; 157,205 unknown</text><text x="58" y="428" font-size="10" fill="#68756F">transactions are predicted but never treated as licit.</text><rect x="500" y="372" width="460" height="62" rx="8" fill="#F8FAF9" stroke="#E4EBE7"/><text x="518" y="394" font-size="10.5" font-weight="700" fill="#2E6555">EVALUATION GUARDRAIL</text><text x="518" y="414" font-size="10" fill="#68756F">Chronological split at time step 41. Every number in this report is</text><text x="518" y="428" font-size="10" fill="#68756F">held out — no test transaction is seen during training.</text></svg></div>
+      <figcaption><b>Figure 3.</b> Processing pipeline. Stages 1–4 run on upload and training; 5–6 on graph
+      build; 7–8 are analyst-driven.</figcaption></figure>
+
+      <h3>5.1 Stage responsibilities</h3>
+      <ol>
+        <li><strong>Upload</strong> — stream, size-limit (750 MB per file, 800 MB total, three files), parse and
+        profile.</li>
+        <li><strong>Preprocess</strong> — coerce numeric columns, impute missing values with medians, normalise
+        label codes, drop duplicates.</li>
+        <li><strong>Train and evaluate</strong> — chronological split at time step 41,
+        four models, held-out metrics and confusion matrices.</li>
+        <li><strong>Predict</strong> — score every transaction in 10,000-row batches and write an indexed table.</li>
+        <li><strong>Build graph</strong> — one node per transaction, one directed edge per payment, class and
+        probability attached to each node.</li>
+        <li><strong>Detect patterns</strong> — fan-in, fan-out, bounded cycles and connected-component clusters.</li>
+        <li><strong>Score risk</strong> — combine model probability with graph evidence into 0–100.</li>
+        <li><strong>Investigate</strong> — open a case, attach transactions, write notes, generate a PDF.</li>
+      </ol>
+      <p>Data volumes per stage: 37,723 training rows, 8,841
+      held-out rows, 203,769 scored transactions, 234,355 graph edges.</p>
+    </section><section class='section page-break'><h2><span class='num'>6</span>Machine learning design and results</h2>
+      <h3>6.1 Features and split</h3>
+      <p>182 numeric features per transaction. Features that are constant in the
+      training window are dropped; the identifier and the time-step column are excluded from the model. The
+      holdout is <strong>chronological</strong>: training uses time steps
+      1–41, evaluation uses
+      42–49. A random split would leak
+      future behaviour into training and inflate every metric.</p>
+
+      <h3>6.2 Class imbalance</h3>
+      <p>Only 4.6% of the held-out set is illicit. Each model is weighted rather than resampled:
+      logistic regression uses balanced class weights, the random forest uses balanced subsampling, and XGBoost
+      uses a <span class="mono">scale_pos_weight</span> of roughly 8.1 derived from the training ratio. No rows are
+      thrown away and no synthetic samples are generated.</p>
+
+      <h3>6.3 Models compared</h3>
+      <table>
+        <thead><tr><th>Model</th><th>Configuration</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Logistic Regression</td><td>standardised, C = 0.1, balanced</td><td>transparent linear baseline</td></tr>
+          <tr><td class="name">Random Forest</td><td>120 trees, depth 20, sqrt features</td><td>non-linear reference with native explainability</td></tr>
+          <tr><td class="name">XGBoost</td><td>300 trees, depth 6, learning rate 0.08, hist</td><td>strongest gradient-boosted candidate</td></tr>
+          <tr><td class="name">Soft Voting Ensemble</td><td>mean of random-forest and XGBoost probabilities</td><td>variance reduction across the two tree models</td></tr>
+        </tbody>
+      </table>
+      <p>The ensemble deliberately excludes logistic regression: its balanced probabilities sit on a very
+      different scale, and a plain mean including it scored an F1 of 0.624 versus 0.635 without it.</p>
+
+      <h3>6.4 Held-out results</h3>
+      <table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>PR-AUC</th></tr></thead><tbody><tr><td class='name'>Logistic Regression</td><td>0.781</td><td>0.136</td><td>0.701</td><td>0.228</td><td>0.859</td><td>0.344</td></tr><tr><td class='name'>Random Forest</td><td>0.974</td><td>0.937</td><td>0.473</td><td>0.629</td><td>0.929</td><td>0.623</td></tr><tr class="best"><td class='name'>XGBoost</td><td>0.975</td><td>0.930</td><td>0.485</td><td>0.638</td><td>0.946</td><td>0.688</td></tr><tr><td class='name'>Soft Voting Ensemble</td><td>0.975</td><td>0.947</td><td>0.478</td><td>0.635</td><td>0.941</td><td>0.660</td></tr></tbody></table>
+      <p class="muted">Selected by highest held-out illicit F1, with PR-AUC breaking ties; the best model is highlighted. Positive class: illicit.</p>
+
+      <figure><div class="frame"><svg viewBox="0 0 1000 330" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif"><line x1="70" y1="250.0" x2="960" y2="250.0" stroke="#E4EBE7" stroke-dasharray="3 3"/><text x="60" y="254.0" text-anchor="end" font-size="9.5" fill="#68756F">0.00</text><line x1="70" y1="197.5" x2="960" y2="197.5" stroke="#E4EBE7" stroke-dasharray="3 3"/><text x="60" y="201.5" text-anchor="end" font-size="9.5" fill="#68756F">0.25</text><line x1="70" y1="145.0" x2="960" y2="145.0" stroke="#E4EBE7" stroke-dasharray="3 3"/><text x="60" y="149.0" text-anchor="end" font-size="9.5" fill="#68756F">0.50</text><line x1="70" y1="92.5" x2="960" y2="92.5" stroke="#E4EBE7" stroke-dasharray="3 3"/><text x="60" y="96.5" text-anchor="end" font-size="9.5" fill="#68756F">0.75</text><line x1="70" y1="40.0" x2="960" y2="40.0" stroke="#E4EBE7" stroke-dasharray="3 3"/><text x="60" y="44.0" text-anchor="end" font-size="9.5" fill="#68756F">1.00</text><rect x="128.8" y="221.4" width="18" height="28.6" fill="#2E6555"/><rect x="149.8" y="102.8" width="18" height="147.2" fill="#397B68"/><rect x="170.8" y="202.1" width="18" height="47.9" fill="#5E8F7C"/><rect x="191.8" y="69.7" width="18" height="180.3" fill="#A7C4B5"/><rect x="212.8" y="177.8" width="18" height="72.2" fill="#A87A22"/><text x="181.2" y="268" text-anchor="middle" font-size="10" fill="#68756F">Logistic</text><text x="181.2" y="280" text-anchor="middle" font-size="10" fill="#68756F">Regression</text><rect x="351.2" y="53.3" width="18" height="196.7" fill="#2E6555"/><rect x="372.2" y="150.7" width="18" height="99.3" fill="#397B68"/><rect x="393.2" y="118.0" width="18" height="132.0" fill="#5E8F7C"/><rect x="414.2" y="54.9" width="18" height="195.1" fill="#A7C4B5"/><rect x="435.2" y="119.1" width="18" height="130.9" fill="#A87A22"/><text x="403.8" y="268" text-anchor="middle" font-size="10" fill="#68756F">Random</text><text x="403.8" y="280" text-anchor="middle" font-size="10" fill="#68756F">Forest</text><rect x="573.8" y="54.8" width="18" height="195.2" fill="#2E6555"/><rect x="594.8" y="148.1" width="18" height="101.9" fill="#397B68"/><rect x="615.8" y="116.1" width="18" height="133.9" fill="#5E8F7C"/><rect x="636.8" y="51.4" width="18" height="198.6" fill="#A7C4B5"/><rect x="657.8" y="105.6" width="18" height="144.4" fill="#A87A22"/><text x="626.2" y="268" text-anchor="middle" font-size="10" fill="#68756F">XGBoost</text><rect x="796.2" y="51.2" width="18" height="198.8" fill="#2E6555"/><rect x="817.2" y="149.6" width="18" height="100.4" fill="#397B68"/><rect x="838.2" y="116.6" width="18" height="133.4" fill="#5E8F7C"/><rect x="859.2" y="52.4" width="18" height="197.6" fill="#A7C4B5"/><rect x="880.2" y="111.4" width="18" height="138.6" fill="#A87A22"/><text x="848.8" y="268" text-anchor="middle" font-size="10" fill="#68756F">Soft Voting</text><text x="848.8" y="280" text-anchor="middle" font-size="10" fill="#68756F">Ensemble</text><rect x="70" y="308" width="9" height="9" rx="2" fill="#2E6555"/><text x="84" y="316" font-size="10" fill="#68756F">Precision</text><rect x="220" y="308" width="9" height="9" rx="2" fill="#397B68"/><text x="234" y="316" font-size="10" fill="#68756F">Recall</text><rect x="370" y="308" width="9" height="9" rx="2" fill="#5E8F7C"/><text x="384" y="316" font-size="10" fill="#68756F">F1</text><rect x="520" y="308" width="9" height="9" rx="2" fill="#A7C4B5"/><text x="534" y="316" font-size="10" fill="#68756F">ROC-AUC</text><rect x="670" y="308" width="9" height="9" rx="2" fill="#A87A22"/><text x="684" y="316" font-size="10" fill="#68756F">PR-AUC</text></svg></div>
+      <figcaption><b>Figure 4.</b> Held-out comparison across 8,841 transactions
+      from time steps 42–49.</figcaption></figure>
+
+      <h3>6.5 Reading the numbers honestly</h3>
+      <p>Accuracy near 97% looks impressive and means little here: predicting licit for
+      every transaction scores 95.4%. The informative figures are:</p>
+      <ul>
+        <li><strong>PR-AUC 0.688</strong> against a 0.046 random baseline — a
+        14.9× enrichment.</li>
+        <li><strong>Precision 93.0%</strong>: roughly nineteen of every twenty flags are
+        genuinely illicit.</li>
+        <li><strong>Recall 48.5%</strong>: at the 0.5 threshold the model is conservative
+        and misses about half of the positives. Lowering the threshold trades precision for recall; that is a
+        compliance decision, not a tuning trick.</li>
+      </ul>
+      <div class='callout warn'><p class='callout-title'>Confusion matrix · XGBoost</p><p>198 true positives, 15 false positives, 210 false negatives, 8,418 true negatives on 8,841 held-out rows.</p></div>
+
+      <h3>6.6 Global importance</h3>
+      <p>Feature importance is model-specific and labelled as such in the UI. For the selected model it is
+      gain-based: size (0.195) , Local_feature_65 (0.064) , Local_feature_59 (0.056) , Local_feature_46 (0.047) , Aggregate_feature_70 (0.040).</p>
+    </section><section class='section page-break'><h2><span class='num'>7</span>Explainability with SHAP</h2>
+      <p>Every prediction can be opened down to per-feature contributions. The explanation endpoint returns an
+      array of signed values that sum, together with a base value, to the predicted probability.</p>
+
+      <h3>7.1 Method</h3>
+      <ul>
+        <li><strong>Tree models</strong> — interventional TreeSHAP with
+        <span class="mono">model_output="probability"</span>.</li>
+        <li><strong>Linear pipeline and ensemble</strong> — permutation SHAP over the model's probability
+        function, capped at a fixed evaluation budget.</li>
+        <li><strong>Fallback</strong> — if SHAP is unavailable or fails, feature-ablation against the
+        training-median transaction produces the same signed contribution contract.</li>
+      </ul>
+      <p>The baseline is the single training-median transaction, chosen so the reference point matches the
+      ablation fallback and additivity can be asserted numerically. On the live XGBoost model the additivity
+      error measured 3.7 × 10⁻⁸ and the explanation returned in about seven seconds.</p>
+
+      <h3>7.2 What the reviewer sees</h3>
+      <p>The explanation card shows the predicted probability, the base value, and the top twenty features ranked
+      by absolute contribution, each with its value and signed effect. A method chip states whether the numbers
+      came from SHAP or the ablation fallback, so the evidence is never over-claimed.</p>
+      <div class='callout brand'><p class='callout-title'>Guardrail</p><p>Attributions describe model behaviour on this input, not causality. The UI and the generated reports both state this explicitly.</p></div>
+    </section><section class='section page-break'><h2><span class='num'>8</span>Graph intelligence</h2>
+      <p>The graph is the structural half of the system: 203,769 nodes and 234,355 directed
+      edges, with predicted class and probability attached to every node.</p>
+
+      <h3>8.1 Analytics exposed</h3>
+      <table>
+        <thead><tr><th>Analytic</th><th>Definition</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Fan-in</td><td>more than one incoming edge</td><td>collection accounts and consolidation</td></tr>
+          <tr><td class="name">Fan-out</td><td>more than one outgoing edge</td><td>distribution and layering</td></tr>
+          <tr><td class="name">Bounded cycles</td><td>short directed loops</td><td>circular flow to obscure origin</td></tr>
+          <tr><td class="name">Clusters</td><td>connected components with several flags</td><td>coordinated activity</td></tr>
+          <tr><td class="name">Shortest path</td><td>directed path between two transactions</td><td>route tracing between suspects</td></tr>
+          <tr><td class="name">Upstream / downstream traces</td><td>bounded neighbourhood expansion</td><td>evidence gathering around a seed</td></tr>
+        </tbody>
+      </table>
+
+      <h3>8.2 Observations from the live graph</h3>
+      <ul>
+        <li>One collection node receives <strong>284 incoming payments</strong>, a textbook fan-in hub.</li>
+        <li>The largest suspicious component holds <strong>4,544 transactions with 76 flagged</strong> nodes.</li>
+        <li>The Elliptic++ graph is sparse around the highest-scoring transactions — several top flags have a
+        single in- and out-edge — which caps how much structural evidence can be added to a strong model score.</li>
+      </ul>
+      <p>The Money Flow page renders the neighbourhood with React Flow, colour-codes predicted class and risk,
+      and lets an analyst expand upstream, downstream or find a path without leaving the page.</p>
+    </section><section class='section page-break'><h2><span class='num'>9</span>Risk scoring engine</h2>
+      <p>Model output alone is not an investigation priority. The risk engine combines four evidence sources
+      into a transparent 0–100 score.</p>
+
+      <figure><div class="frame"><svg viewBox="0 0 1000 300" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif"><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#397B68"/></marker></defs><rect x="20" y="16" width="960" height="118" rx="10" fill="#F0F4F2" stroke="#E4EBE7"/><text x="38" y="40" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#68756F">RISK SCORE COMPOSITION · WEIGHTED SUM, CLAMPED TO 0-100</text><rect x="40.0" y="66" width="644.0" height="34" fill="#2E6555"/><text x="362.0" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">70%</text><rect x="684.0" y="66" width="92.0" height="34" fill="#397B68"/><text x="730.0" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">10%</text><rect x="776.0" y="66" width="92.0" height="34" fill="#5E8F7C"/><text x="822.0" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">10%</text><rect x="868.0" y="66" width="92.0" height="34" fill="#A7C4B5"/><text x="914.0" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">10%</text><rect x="40" y="66" width="920" height="34" fill="none" stroke="#E4EBE7"/><rect x="40" y="112" width="9" height="9" rx="2" fill="#2E6555"/><text x="55" y="120" font-size="10" fill="#68756F">ML probability · 70%</text><rect x="275" y="112" width="9" height="9" rx="2" fill="#397B68"/><text x="290" y="120" font-size="10" fill="#68756F">Connectivity · 10%</text><rect x="510" y="112" width="9" height="9" rx="2" fill="#5E8F7C"/><text x="525" y="120" font-size="10" fill="#68756F">Suspicious neighbours · 10%</text><rect x="745" y="112" width="9" height="9" rx="2" fill="#A7C4B5"/><text x="760" y="120" font-size="10" fill="#68756F">Graph patterns · 10%</text><text x="40" y="176" font-size="10.5" font-weight="700" fill="#68756F">BANDS</text><rect x="40.0" y="190" width="368.0" height="30" fill="#E8F0EB"/><text x="224.0" y="210" text-anchor="middle" font-size="10.5" font-weight="600" fill="#26332E">Low</text><text x="40.0" y="236" font-size="9.5" fill="#68756F">0</text><rect x="408.0" y="190" width="276.0" height="30" fill="#F3ECDC"/><text x="546.0" y="210" text-anchor="middle" font-size="10.5" font-weight="600" fill="#26332E">Medium</text><text x="408.0" y="236" font-size="9.5" fill="#68756F">40</text><rect x="684.0" y="190" width="184.0" height="30" fill="#F3DED6"/><text x="776.0" y="210" text-anchor="middle" font-size="10.5" font-weight="600" fill="#26332E">High</text><text x="684.0" y="236" font-size="9.5" fill="#68756F">70</text><rect x="868.0" y="190" width="92.0" height="30" fill="#E9C6BC"/><text x="914.0" y="210" text-anchor="middle" font-size="10.5" font-weight="600" fill="#26332E">Critical</text><text x="868.0" y="236" font-size="9.5" fill="#68756F">90</text><text x="960" y="236" text-anchor="end" font-size="9.5" fill="#68756F">100</text><text x="40" y="266" font-size="10" fill="#68756F">ML weight dominant by design: graph evidence can escalate a borderline model flag, never invent one.</text></svg></div>
+      <figcaption><b>Figure 5.</b> Weighted composition and band thresholds. Model probability dominates;
+      graph evidence can escalate a flag but cannot manufacture one.</figcaption></figure>
+
+      <pre><code>score = 100 × clamp(
+    0.70 × ml_probability
+  + 0.10 × min(degree / 20, 1)              # connectivity
+  + 0.10 × min(flagged_neighbours / 5, 1)   # suspicious neighbours
+  + 0.10 × min(patterns / 3, 1)             # fan-in, fan-out, cluster
+, 0, 1)</code></pre>
+
+      <table>
+        <thead><tr><th>Band</th><th>Range</th><th>Interpretation</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Low</td><td>0–39.99</td><td>no escalation warranted</td></tr>
+          <tr><td class="name">Medium</td><td>40–69.99</td><td>monitor, gather more evidence</td></tr>
+          <tr><td class="name">High</td><td>70–89.99</td><td>open a case for review</td></tr>
+          <tr><td class="name">Critical</td><td>90–100</td><td>immediate escalation</td></tr>
+        </tbody>
+      </table>
+
+      <p>Every stored assessment records its evidence availability, contributing factors, graph findings and
+      the assessment version (<span class="mono">nyxtrace-risk-v2</span>). That versioning matters: an earlier
+      build stored probabilities on a 0–1 scale, and the version tag lets the UI mark those rows as outdated
+      instead of silently mixing two scales.</p>
+      <div class='callout warn'><p class='callout-title'>Worked example</p><p>Transaction 10000476 (labelled illicit, model probability 0.9998) scored 78.32 / 100 — high. The model evidence dominates; the sparse neighbourhood adds little. A dense hub with the same probability reaches the critical band only when degree and neighbour evidence are present.</p></div>
+    </section><section class='section page-break'><h2><span class='num'>10</span>Case management and reporting</h2>
+      <p>Investigation is where the analytical stages become accountable. A case captures a title, priority,
+      status, primary transaction, supporting transactions, notes and a full activity history in SQLite.</p>
+
+      <h3>10.1 Case lifecycle</h3>
+      <ol>
+        <li>Create a case from a transaction, with priority and analyst context.</li>
+        <li>Attach related transactions discovered through graph tracing.</li>
+        <li>Record findings as notes with author and timestamp.</li>
+        <li>Generate a report and download the PDF.</li>
+      </ol>
+
+      <h3>10.2 Report types</h3>
+      <table>
+        <thead><tr><th>Type</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Transaction summary</td><td>prediction, probability, risk score, SHAP drivers, graph findings</td></tr>
+          <tr><td class="name">Suspicious activity</td><td>flagged set, distributions, top-risk transactions</td></tr>
+          <tr><td class="name">Model performance</td><td>comparison table, confusion matrix, feature importance</td></tr>
+          <tr><td class="name">Risk assessment</td><td>band distribution, evidence factors, methodology</td></tr>
+          <tr><td class="name">Investigation brief</td><td>case metadata, transactions, notes and timeline</td></tr>
+        </tbody>
+      </table>
+      <p>Reports are rendered with ReportLab, stored with the dataset and model batch identifiers they were
+      built from, and served only as completed downloads. A report that failed mid-generation never appears as
+      available.</p>
+    </section><section class='section page-break'><h2><span class='num'>11</span>API reference</h2>
+      <p>Thirty-eight routes across six routers. Every response is wrapped as
+      <span class="mono">{success, message, data}</span> so the client has one contract to handle.</p>
+      <table><thead><tr><th style='width:60px'>Verb</th><th style='width:330px'>Route</th><th>Purpose</th></tr></thead><tbody><tr><td><span class='verb post'>POST</span></td><td class='mono'>/api/analysis/upload</td><td>Stream up to 3 CSVs, validate, preprocess, register batch</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/analysis/dataset</td><td>Current batch manifest, per-file profiling, preview</td></tr><tr><td><span class='verb post'>POST</span></td><td class='mono'>/api/ml/train</td><td>Background training of all models with progress reporting</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/ml/status</td><td>Run state, progress, stage message</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/ml/evaluation</td><td>Per-model held-out metrics, confusion matrix, comparison</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/ml/predictions</td><td>Paginated predictions with filters and sorting</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/ml/suspicious</td><td>Flagged transactions above the decision threshold</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/ml/transactions/{id}/explanation</td><td>SHAP attributions with ablation fallback</td></tr><tr><td><span class='verb post'>POST</span></td><td class='mono'>/api/graph/build</td><td>Build the transaction graph from the active batch</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/graph/patterns/{fan-in,fan-out,cycles,clusters}</td><td>Structured typologies</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/graph/path</td><td>Shortest directed path between two transactions</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/graph/traces/{upstream,downstream}/{id}</td><td>Bounded neighbourhood expansion</td></tr><tr><td><span class='verb post'>POST</span></td><td class='mono'>/api/risk/assess/bulk</td><td>Score up to 50 transactions per call</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/risk/distribution</td><td>Band counts for the current assessment set</td></tr><tr><td><span class='verb post'>POST</span></td><td class='mono'>/api/risk/cases</td><td>Create an investigation with priority and evidence</td></tr><tr><td><span class='verb post'>POST</span></td><td class='mono'>/api/reports/generate</td><td>Render a PDF report from persisted evidence</td></tr><tr><td><span class='verb get'>GET</span></td><td class='mono'>/api/reports/{id}/download</td><td>Download the generated PDF</td></tr></tbody></table>
+      <p class="muted">Pagination, filtering and sorting are server-side for predictions
+      (203,769 rows); list endpoints cap page size to protect the UI.</p>
+    </section><section class='section page-break'><h2><span class='num'>12</span>Frontend and design system</h2>
+      <p>Seven pages share one shell: collapsible sidebar, mobile drawer, status panel and a bounded content
+      column. The visual system is light, minimal and token-driven.</p>
+
+      <div class="two-col">
+        <div class="panel">
+          <h4>Tokens</h4>
+          <ul>
+            <li>Paper <span class="mono">#F8FAF9</span>, mist <span class="mono">#F0F4F2</span></li>
+            <li>Ink <span class="mono">#26332E</span>, body <span class="mono">#68756F</span></li>
+            <li>Brand <span class="mono">#397B68</span>, sage <span class="mono">#A7C4B5</span></li>
+            <li>Line <span class="mono">#E4EBE7</span>, warn <span class="mono">#A87A22</span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Shared primitives</h4>
+          <ul>
+            <li><span class="mono">card</span>, <span class="mono">field</span>, <span class="mono">btn</span> classes</li>
+            <li>Data tables with sticky headers</li>
+            <li>Status badges only where state matters</li>
+            <li>Chart palette derived from the brand ramp</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>12.1 Pages</h3>
+      <table>
+        <thead><tr><th>Page</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Dashboard</td><td>platform KPIs, class and prediction distributions, model comparison, recent cases</td></tr>
+          <tr><td class="name">Transaction Analysis</td><td>upload and profiling, training control, evaluation, predictions, SHAP</td></tr>
+          <tr><td class="name">Money Flow</td><td>graph canvas, upstream/downstream tracing, paths, pattern tables</td></tr>
+          <tr><td class="name">Risk Intelligence</td><td>band distribution, assessment queue, individual scoring, methodology</td></tr>
+          <tr><td class="name">Investigation Cases</td><td>case workspace, evidence attachment, notes, activity history</td></tr>
+          <tr><td class="name">Reports</td><td>report generation, persisted history, downloads</td></tr>
+          <tr><td class="name">About</td><td>capabilities, stack, roadmap and disclaimers</td></tr>
+        </tbody>
+      </table>
+      <p>Charts are Recharts, the graph is React Flow, and the production build bundles in about eleven seconds.
+      Long-running work (training, graph build) is polled so the interface stays responsive without a WebSocket
+      layer.</p>
+    </section><section class='section page-break'><h2><span class='num'>13</span>Implementation journey and challenges</h2>
+      <h3>13.1 The perfect score that was not real</h3>
+      <p>An early run reported 100% accuracy, precision, recall and ROC-AUC. Investigation showed the cause was
+      the data, not the pipeline: a small synthetic demo set whose positive class separated on a single
+      threshold, confirmed by five-fold cross-validation returning 1.0 every time. Replacing it with Elliptic++
+      produced the realistic profile in section 6 — high accuracy, modest recall. The lesson shaped how results
+      are reported: every metric now appears next to its baseline.</p>
+
+      <h3>13.2 Making explanations add up</h3>
+      <p>SHAP values were initially computed at the default reference point, so
+      <span class="mono">base value + Σ attributions</span> did not equal the displayed probability. Switching to
+      a single training-median background fixed it, and additivity is now asserted numerically on every
+      explanation — measured at 3.7 × 10⁻⁸ for the shipped model.</p>
+
+      <h3>13.3 Two risk scales in one table</h3>
+      <p>A migration from 0–1 probabilities to 0–100 scores left old rows that looked like critical cases at
+      value 1. Tagging assessments with <span class="mono">nyxtrace-risk-v2</span> lets the API report them as
+      outdated rather than blending scales.</p>
+
+      <h3>13.4 Ensemble calibration</h3>
+      <p>Averaging all three models looked reasonable and performed worse: the balanced logistic model emits
+      extreme probabilities that dominate a plain mean, dropping ensemble F1 from 0.635 to 0.624. Restricting the
+      ensemble to the two tree models restored parity with the best single model.</p>
+
+      <h3>13.5 Sparse evidence on real data</h3>
+      <p>Real graphs are not demo graphs. The top-scoring transactions frequently have one or two edges, so
+      structural evidence is thin and risk scores cluster in the high band. Rather than inflate graph weights to
+      create dramatic critical cases, the weighting keeps the model dominant and documents the ceiling.</p>
+    </section><section class='section page-break'><h2><span class='num'>14</span>Testing and verification</h2>
+      <h3>14.1 Automated tests</h3>
+      <p>Thirty-five backend tests cover the risk engine, report engine, investigation briefs, dataset
+      processing and the ML engine. They run against isolated temporary directories, so a test run never touches
+      the live dataset.</p>
+      <table>
+        <thead><tr><th>Suite</th><th>Focus</th></tr></thead>
+        <tbody>
+          <tr><td class="name">test_risk_engine</td><td>band boundaries, duplicate handling, case persistence, version compatibility</td></tr>
+          <tr><td class="name">test_report_engine</td><td>all report types render valid PDFs, failed runs never publish</td></tr>
+          <tr><td class="name">test_report_investigation_brief</td><td>isolated case brief generation</td></tr>
+          <tr><td class="name">test_ml_engine</td><td>training, evaluation, prediction paging, explanation, restore</td></tr>
+        </tbody>
+      </table>
+
+      <h3>14.2 Live verification performed</h3>
+      <ul>
+        <li>Full retrain on 203,769 rows: four models evaluated, XGBoost selected.</li>
+        <li>Graph rebuild: 203,769 nodes and 234,355 edges in 17 seconds.</li>
+        <li>Risk scoring across 1,125 transactions, producing 1,104 high, 1 medium and 20 low assessments.</li>
+        <li>SHAP explanations verified end to end on the selected model, including additivity.</li>
+        <li>Frontend production build, desktop and mobile layout checks, no horizontal overflow.</li>
+      </ul>
+
+      <h3>14.3 What is deliberately not claimed</h3>
+      <p>The system has not been validated against a compliance workflow, a second dataset, or adversarial
+      evasion. Reported metrics come from one chronological split and should be read as a development baseline.</p>
+    </section><section class='section page-break'><h2><span class='num'>15</span>Limitations and future work</h2>
+      <div class="two-col">
+        <div class="panel">
+          <h4>Current limitations</h4>
+          <ul>
+            <li>Recall near 49% at the 0.5 threshold.</li>
+            <li>Concept drift across time steps is not modelled explicitly.</li>
+            <li>Risk weights are expert-set, not learned or calibrated.</li>
+            <li>Single-node deployment; no authentication or multi-tenancy.</li>
+            <li>Explanations are model-level, not causal.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Natural next steps</h4>
+          <ul>
+            <li>Threshold and precision-recall interaction in the UI.</li>
+            <li>Graph embeddings (node2vec) as additional features.</li>
+            <li>Calibration (Platt / isotonic) before risk scoring.</li>
+            <li>Scheduled retraining and drift monitoring.</li>
+            <li>Case assignment, roles and audit export.</li>
+          </ul>
+        </div>
+      </div>
+      <p>None of these require architectural change: each fits behind an existing service boundary, which was
+      the point of keeping the domain layers separate.</p>
+    </section><section class='section page-break'><h2><span class='num'>16</span>Conclusion</h2>
+      <p>NyxTrace delivers all six stages as one working system rather than six disconnected notebooks: real
+      data ingestion, four compared models with a defensible selection rule, additive explanations, graph
+      typologies, a transparent risk score, investigation casework and PDF reporting.</p>
+      <p>The most useful engineering outcome is not the accuracy figure. It is that every number the interface
+      shows can be traced back to an artefact — a batch identifier, a persisted model bundle, a stored
+      assessment with its factors — and that the system is honest about what it cannot do: it misses roughly half
+      of the illicit transactions at the current threshold, and it says so in the UI, the reports and this
+      document.</p>
+    </section><section class='section page-break'><h2><span class='num'>A</span>Appendix · running the system</h2>
+      <h3>Backend</h3>
+      <pre><code>cd backend
+.venv_local/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001</code></pre>
+      <h3>Frontend</h3>
+      <pre><code>cd frontend
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173</code></pre>
+      <h3>Tests</h3>
+      <pre><code>cd backend
+.venv_local/Scripts/python.exe -m unittest discover -s tests -v
+# 35 tests, all passing</code></pre>
+      <h3>Storage layout</h3>
+      <pre><code>backend/data/
+  uploads/&lt;batch&gt;/         raw uploaded CSVs
+  processed/&lt;batch&gt;/       cleaned CSVs + manifest
+  ml/                      results.json, predictions, best_model.joblib
+  graph/                   graph.joblib, manifest
+  reports/                 generated PDFs
+  investigations.sqlite3   cases, notes, risk assessments</code></pre>
+    </section><section class='section page-break'><h2><span class='num'>B</span>Appendix · demo kit</h2>
+      <p>Two demo paths exist. The real dataset is already staged; a small synthetic set covers every risk band
+      for a faster run.</p>
+      <table>
+        <thead><tr><th></th><th>Elliptic++ (primary)</th><th>Synthetic demo set</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Rows</td><td>203,769</td><td>1,600</td></tr>
+          <tr><td class="name">Setup</td><td>already trained</td><td><span class="mono">python demo/prepare_demo_run.py</span></td></tr>
+          <tr><td class="name">Risk bands</td><td>high (mostly)</td><td>critical, high, medium, low</td></tr>
+          <tr><td class="name">Caveat</td><td>real data, sparse graph</td><td>synthetic — say so</td></tr>
+        </tbody>
+      </table>
+      <p>Key demo identifiers on the real dataset: <span class="mono">10000476</span> (illicit, probability 0.9998,
+      risk 78.32), <span class="mono">43388675</span> (284 incoming payments, fan-in), path
+      <span class="mono">230425980 → 5530458</span>, suspicious cluster with 76 flagged nodes of 4,544.</p>
+    </section>
+</div></body></html>
